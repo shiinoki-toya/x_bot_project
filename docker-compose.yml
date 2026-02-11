@@ -1,0 +1,54 @@
+services:
+  x-bot:
+    container_name: shiinoki_xbot_2026
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Resource limits (conservative for shared server)
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+          pids: 50
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    mem_swappiness: 0
+
+    # No automatic restart
+    restart: "no"
+
+    # Volumes
+    volumes:
+      # Project source (live-mounted for development)
+      - ./:/app
+
+      # stock-prediction DB (read-only access)
+      - /home/shiinoki/stock-prediction/data:/data/stock-prediction:ro
+
+    # Environment variables
+    env_file:
+      - .env
+
+    environment:
+      # Override DB path to container-internal mount
+      - STOCK_DB_PATH=/data/stock-prediction/db/stock.db
+
+    # Logging (prevent disk bloat)
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+    # Isolated network
+    networks:
+      - x-bot-net
+
+networks:
+  x-bot-net:
+    driver: bridge
+    name: shiinoki-xbot-net

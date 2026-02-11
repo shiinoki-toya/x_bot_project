@@ -1,0 +1,1 @@
+"""X Stock Bot - Configuration."""
