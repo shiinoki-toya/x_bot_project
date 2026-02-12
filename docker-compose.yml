@@ -6,17 +6,9 @@ services:
       dockerfile: Dockerfile
 
     # Resource limits (conservative for shared server)
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 4G
-          pids: 50
-        reservations:
-          cpus: '0.5'
-          memory: 512M
-
-    mem_swappiness: 0
+    cpus: '2.0'
+    mem_limit: 4G
+    pids_limit: 50
 
     # No automatic restart
     restart: "no"
@@ -43,12 +35,3 @@ services:
       options:
         max-size: "5m"
         max-file: "3"
-
-    # Isolated network
-    networks:
-      - x-bot-net
-
-networks:
-  x-bot-net:
-    driver: bridge
-    name: shiinoki-xbot-net
